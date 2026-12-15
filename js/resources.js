@@ -9,7 +9,7 @@
 window.RESOURCES = {
   "shared": {
     "applicantPortal": "https://myaces.nus.edu.sg/applicantPortal/app/login",
-    "singpassSupport": "https://portal.singpass.gov.sg/home/ui/support",
+    "singpassSupport": "https://www.singpass.gov.sg/help",
     "singpassIndividuals": "https://www.singpass.gov.sg/main/individuals/",
     "finFaq": "https://ask.gov.sg/ica/questions/clqety23p003l3k36w2t96n86",
 
