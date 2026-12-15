@@ -301,7 +301,7 @@ function buildInternational(subId, periodText, academicYear){
   // Card (note: no duplicated "Qualification")
   const card = buildCard(period, `the ${displayNameHtml} is`, academicYear);
 
-  const mtlHrefFixed = "https://nus.edu.sg/oam/admissions/singapore-citizens-sprs-with-international-qualifications";
+  const mtlHrefFixed = "https://nus.edu.sg/oam/docs/default-source/admissions/mtl-requirement.pdf";
 
   const login = `
 <hr class="section-divider" />
