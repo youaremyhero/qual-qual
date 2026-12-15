@@ -278,7 +278,7 @@
 
     if (qSelect) qSelect.value = firstLocal ? firstLocal.slug : 'polySingapore';
     if (academicYearInput) academicYearInput.value =
-      (window.RES && RES.meta && RES.meta.cycleTitle) || 'AY2026/2027';
+      (window.RES && RES.meta && RES.meta.cycleTitle) || 'AY2027/2028';
     if (periodInput) periodInput.value = '';
     if (subSelect) subSelect.value = '';
     syncInternationalState();

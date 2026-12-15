@@ -18,7 +18,7 @@ window.TEMPLATES = {
     polySingapore: ["importantDates", "indicativeGradeProfile", "applicationGuides", "programmePrerequisites", "updateApplicantInfo"],
     nusHigh:       ["importantDates", "applicationGuides", "programmePrerequisites", "updateApplicantInfo"],
     aLevel:        ["importantDates", "indicativeGradeProfile", "applicationGuides", "programmePrerequisites", "updateApplicantInfo"],
-    ibLocal:       ["standardisedTestPdf", "importantDates", "applicationGuides", "programmePrerequisites", "updateApplicantInfo"],
+    ibLocal:       ["importantDates", "applicationGuides", "programmePrerequisites", "updateApplicantInfo"],
     transfer:      ["importantDates", "applicationGuides", "programmePrerequisites", "updateApplicantInfo", "transferEligibilityChart"]
   },
 
@@ -71,7 +71,6 @@ function sharedLinksFromKeys(keys, links){
     applicationGuides:     { label: "Application Guides &amp; Sample Forms" },
     programmePrerequisites:{ label: "Programme Prerequisites" },
     updateApplicantInfo:   { label: "Update of Applicant Information" },
-    standardisedTestPdf:   { label: "Standardised Test" },
     englishRequirementPdf: { label: "English Language Requirement" },
     transferEligibilityChart: { label: "NUS Transfer Eligibility Chart" }
   };
@@ -134,7 +133,7 @@ function withPdfAddendum(innerHtml, pdfFilename){
 }
 
 /* ---------- Builders for each template ---------- */
-const DEFAULT_CYCLE_TITLE = (window.RES && RES.meta && RES.meta.cycleTitle) || "AY2026/2027";
+const DEFAULT_CYCLE_TITLE = (window.RES && RES.meta && RES.meta.cycleTitle) || "AY2027/2028";
 
 function buildCard(periodText, headingText, academicYear){
   return `
@@ -288,10 +287,11 @@ with your email address to proceed with your application as a Transfer candidate
 /* ----- International template ----- */
 function buildInternational(subId, periodText, academicYear){
   const item = (RES.internationalQualifications || []).find(x => x.id === subId);
-  const period = esc(periodText || (item ? item.displayPeriod : ""));
+  if (!item) throw new Error("Unknown international sub-qualification");
+  const period = periodText || `from ${item.displayPeriod}`;
   const head = wrapperOpen();
 
-  const qualName = item ? item.name : "International";
+  const qualName = item.name;
   const displayName  = formatQualDisplay(qualName);     // e.g., "Other High School Qualifications"
   const sentenceName = sentenceQualDisplay(qualName);    // e.g., "Other High School Qualifications"
   const qualNameHtml = esc(qualName);
@@ -318,16 +318,16 @@ ${mtlNoteWithHref(mtlHrefFixed)}
 Please log in to the <a href="${RES.links.applicantPortal}" rel="noopener noreferrer" target="_blank">Applicant Portal</a>
 with your email address to proceed with your application using the ${sentenceNameHtml}.</p>`;
 
-  // Resources: admission for sub-qual + conditional standardised/english + shared
+  // Resources: admission for sub-qual + conditional academic and English language tests + shared
   let items = "";
-  if (item && Array.isArray(item.resources) && item.resources.length){
+  if (Array.isArray(item.resources) && item.resources.length){
     const first = item.resources[0];
     items += li(`${qualNameHtml} Admission Requirements`, first.url);
   }
-  if (item && item.standardisedTest === "Yes") {
-    items += li("Standardised Test", RES.links.standardisedTestPdf);
+  if (item.academicTests === "Yes") {
+    items += li("Academic Tests Requirements", RES.links.academicTestsPdf);
   }
-  if (item && item.englishRequirement === "Yes") {
+  if (item.englishRequirement === "Yes") {
     items += li("English Language Requirement", RES.links.englishRequirementPdf);
   }
   items += sharedLinksFromKeys(["importantDates","applicationGuides","programmePrerequisites","updateApplicantInfo"], RES.links);
@@ -347,14 +347,14 @@ window.buildTemplate = function({ slug, subId, academicYear, periodText }){
   }
   const cycleTitle = String(academicYear || DEFAULT_CYCLE_TITLE).trim() || DEFAULT_CYCLE_TITLE;
   switch (slug) {
-    case "polySingapore": return buildPoly(periodText || "from 17 December 2025 to 4 February 2026", cycleTitle);
-    case "nusHigh":       return buildNusHigh(periodText || "from 17 December 2025 to 2 January 2026", cycleTitle);
-    case "aLevel":        return buildALevelLocal(periodText || "from Day of Results Release to 19 March 2026", cycleTitle);
-    case "ibLocal":       return buildIbLocal(periodText || "from 17 December 2025 to 23 February 2026", cycleTitle);
-    case "transfer":      return buildTransfer(periodText || "from 3 February 2026 to 23 February 2026", cycleTitle);
+    case "polySingapore": return buildPoly(periodText || "from 16 December 2026 to 3 February 2027", cycleTitle);
+    case "nusHigh":       return buildNusHigh(periodText || "from 16 December 2026 to 4 January 2027", cycleTitle);
+    case "aLevel":        return buildALevelLocal(periodText || "from 18 February 2027 (Late Afternoon) to 19 March 2027", cycleTitle);
+    case "ibLocal":       return buildIbLocal(periodText || "from 16 December 2026 to 17 February 2027", cycleTitle);
+    case "transfer":      return buildTransfer(periodText || "from 2 February 2027 to 14 February 2027", cycleTitle);
     case "international":
       if (!subId) throw new Error("Select an international sub-qualification");
-      return buildInternational(subId, periodText || "from 3 December 2025 to 23 February 2026", cycleTitle);
+      return buildInternational(subId, periodText, cycleTitle);
     default:
       throw new Error("Unknown template slug: " + esc(slug));
   }
